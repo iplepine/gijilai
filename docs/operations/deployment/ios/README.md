@@ -79,6 +79,33 @@ fastlane run upload_to_testflight \
 rm -f /tmp/gijilai_app_store_connect_api_key.json
 ```
 
+## Xcode에 Apple 계정이 없을 때 (API 키로 서명해 빌드)
+
+`flutter build ipa`(=`fastlane ios build`)는 Xcode에 로그인된 Apple 계정으로 자동 서명한다. 계정이 없거나, 앱 ID 기능을 바꿔
+프로비저닝 프로파일을 새로 만들어야 하면 `No Accounts` / `Provisioning profile … doesn't include …`로 멈춘다(2026-12-12, 푸시 기능 추가 때).
+이때는 App Store Connect API 키로 서명한다.
+
+```sh
+cd gijilai_app
+flutter build ios --release --no-codesign --dart-define=GOOGLE_WEB_CLIENT_ID=… --dart-define=GOOGLE_IOS_CLIENT_ID=…   # 값은 fastlane/Fastfile 상단
+AUTH="-allowProvisioningUpdates -authenticationKeyPath <AuthKey_XXXX.p8 절대 경로> -authenticationKeyID <key_id> -authenticationKeyIssuerID <issuer_id>"
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath build/ios/archive/Runner.xcarchive archive $AUTH
+xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive \
+  -exportOptionsPlist ios/ExportOptions.plist -exportPath build/ios/ipa $AUTH
+fastlane ios deploy_appstore_prebuilt    # build/ios/ipa/gijilai.ipa 를 다시 빌드하지 않고 제출
+```
+
+- `key_id`·`issuer_id`·키 경로는 `fastlane/app_store_connect_api_key.json`에 있다(커밋하지 않는 파일).
+- 올리기 전에 서명 권한을 확인한다: `codesign -d --entitlements :- Payload/gijilai.app` 에 `aps-environment = production`.
+- **새로 받은 폴더(워크트리 포함)에서는 아카이브가 `[firebase_crashlytics] Crashlytics Upload Symbols` 단계에서 실패한다.**
+  빌드 단계가 `$PODS_ROOT/FirebaseCrashlytics/upload-symbols`를 부르는데, Firebase가 SwiftPM으로 옮겨진 뒤로 `pod install`이 이 파일을 만들지 않는다.
+  기존 작업 폴더에는 예전 `ios/Pods/FirebaseCrashlytics/`가 남아 있어 통과한다. 임시 방편은 그 폴더의 `upload-symbols`, `run`을 복사하는 것이고,
+  근본 수정(빌드 단계 경로를 SwiftPM 위치로 변경)은 아직 하지 않았다.
+- altool이 `UPLOAD SUCCEEDED with no errors`를 찍고도 `CDUploaderStateInfoResumeFilePath` 오류로 fastlane이 멈추면, Apple의 빌드 처리(5~15분)를 기다린 뒤 `fastlane ios submit_uploaded`로 제출만 한다. 처리 전에는 `Build number: N does not exist`가 난다.
+- 제출이 `missing a required attribute … 'socialMedia'`처럼 막히면 App Store Connect › 앱 정보 › 연령 등급 설문에 새 질문이 생긴 것이다. 설문을 채우고 다시 제출한다.
+- 배포 전 `fastlane deliver download_metadata`로 스토어의 현재 메타데이터를 받아 `fastlane/metadata/ios`와 비교한다. 다르면 lane이 스토어 문구를 저장소 값으로 덮어쓴다.
+
 ## 참고
 
 - iOS 시뮬레이터 `Debug` 실행에서 결제 UX만 확인할 때는 `--dart-define=GIJILAI_ENABLE_IOS_IAP_FALLBACK=true`를 넘긴다. 이 모드에서는 앱이 `gijilai_app/ios/Runner/Configuration.storekit`으로 로컬 StoreKit 테스트를 시도하고, Flutter `in_app_purchase` 조합에서 시뮬레이터 상품 조회가 비면 네이티브 테스트 다이얼로그(`성공/실패/취소`)로 결제 로딩/결과 플로우를 계속 확인할 수 있다.

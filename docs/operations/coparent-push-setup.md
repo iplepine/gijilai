@@ -43,9 +43,9 @@ CHILD 상담 세션 INSERT
 
 ## 3. Apple — APNs 키 (iOS 푸시 필수)
 
-- [ ] Apple Developer → Keys → **APNs Auth Key(.p8)** 생성.
-- [ ] Firebase 콘솔 → 프로젝트 설정 → Cloud Messaging → **Apple 앱 구성**에 .p8 업로드(Key ID, Team ID 입력). Bundle ID `com.devho.gijilai`.
-- [ ] Xcode: Runner 타깃 → Signing & Capabilities → **Push Notifications** + **Background Modes(Remote notifications)** 추가.
+- [x] Apple Developer → Keys → **APNs Auth Key(.p8)** 생성. — 2026-12-12 팀 범위 키 `DevHoHouse APNs Key`(키 ID `3KBUBS4GAY`, Sandbox & Production). 파일 위치는 `devhohouse-business-info` 스킬의 키 파일 절(저장소에 넣지 않는다).
+- [x] Firebase 콘솔 → 프로젝트 설정 → Cloud Messaging → **Apple 앱 구성**에 .p8 업로드(Key ID, Team ID 입력). Bundle ID `com.devho.gijilai`. — 2026-12-12 프로덕션 슬롯 등록 확인(대표 업로드).
+- [x] Xcode: Runner 타깃 → Signing & Capabilities → **Push Notifications** + **Background Modes(Remote notifications)** 추가. — 2026-12-12 `Runner.entitlements`의 `aps-environment`, `Info.plist`의 `UIBackgroundModes`로 추가. Apple Developer의 앱 ID `com.devho.gijilai`에도 Push Notifications를 켰다. 1.0.13(39)부터 들어간다.
   - (Android는 `google-services.json`이 이미 있고 알림 채널 `coparent`는 앱 코드가 생성한다 — 추가 설정 없음.)
 
 ## 4. Vercel — 환경변수

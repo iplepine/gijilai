@@ -35,6 +35,16 @@
 
 ## 최근 배포
 
+- 2026-12-12: **iOS `1.0.13+39` App Store 심사 제출**(23:23 KST, 심사 대기 중 확인). 승인 후 출시는 수동이다(`automatic_release: false`).
+  - 대표 지시: "필요한 프로젝트들은 앱 업데이트까지 진행해줘". 둘운완에서 iOS 푸시가 APNs 키 누락으로 실패하던 것을 고치다가, 기질아이도 Firebase에 APNs 키가 없고 앱에 푸시 권한이 없는 것을 확인했다.
+  - 변경: `Runner.entitlements`에 `aps-environment`, `Info.plist`에 `UIBackgroundModes = remote-notification`, 릴리스 노트. Apple Developer의 앱 ID `com.devho.gijilai`에 Push Notifications를 켰고, Firebase `gijilai`의 프로덕션 APNs 인증 키에 팀 범위 키(`3KBUBS4GAY`)를 등록했다(대표 업로드).
+  - **최소 iOS 버전이 13.0 → 15.0으로 올라갔다.** Flutter 3.47.9가 빌드하면서 `Podfile`과 프로젝트의 배포 대상을 자동으로 바꿨다(Firebase iOS SDK가 15 이상을 요구). iOS 13~14 기기는 1.0.12에 머문다. 대표 확인 전이다 — 출시 전에 되돌릴지 정할 수 있다.
+  - 빌드: `main`(`932ada4`) 기준 별도 워크트리. Xcode에 Apple 계정이 없어 `flutter build ipa`가 서명에서 멈췄고, App Store Connect API 키 서명으로 아카이브·내보내기 했다. IPA 서명 권한 `aps-environment = production`, 버전 1.0.13(39) 확인. `flutter analyze` 0건, `flutter test` 9/9.
+  - 제출: altool이 `UPLOAD SUCCEEDED` 뒤 resume-file 오류로 멈춰 새 lane `submit_uploaded`로 제출했다. 연령 등급 설문의 새 질문 4개(소셜 미디어, 13세 미만 소셜 미디어 비활성화, 위치 공유, 데이팅 및 관계)가 비어 있어 제출이 막혔고, 코드에 해당 기능이 없음을 확인한 뒤 모두 `아니요`로 답했다. 등급은 그대로(16+, 한국 15+).
+  - 스토어 메타데이터는 제출 전 내려받아 저장소와 같음을 확인했다(릴리스 노트만 변경).
+  - **미확인·남음**: 서버 쪽 푸시 설정(`coparent-push-setup.md` 1·2·4번: Supabase 웹훅, Vercel의 `FCM_SERVICE_ACCOUNT_JSON`·`NOTIFICATION_WEBHOOK_SECRET`)이 되어 있는지 확인하지 못했다. 실기기 푸시 수신도 미확인. Android는 변경 없음(1.0.12+38 그대로, 다음 Android 빌드 번호는 40 이상).
+  - 절차 기록: `docs/operations/deployment/ios/README.md`의 "Xcode에 Apple 계정이 없을 때".
+
 - 2026-09-17: Web production 코드 `92f6a81` 배포 완료. `main` fast-forward push 후 기존 Vercel Git 연동으로 배포했고 GitHub Production deployment `6494952895`의 `success`를 12:26 KST에 확인했다. Vercel deployment `Hd9dAqgiZxibNtFazZzKH3vNr7fK` ([배포 URL](https://gijilai-8jqbdvu3k-devhohouse.vercel.app)), 운영 도메인 [gijilai.com](https://gijilai.com).
   - 변경: 공개 생활 장면 대화 예시, 웹 검사 CTA, 인증 목적지 보존, 차수별 리포트/입력 캐시/이력 보존, 선택 아이 응답 복원, 초기 분석 이벤트 보존·민감 경로 정제. 신규 DB 마이그레이션·모바일 스토어 배포 없음.
   - 배포 전: 40 suites/325 tests, lint, TypeScript, production build, 공개 흐름 브라우저 15개 검증 통과.

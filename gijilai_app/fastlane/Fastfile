@@ -490,6 +490,19 @@ platform :ios do
   desc "App Store 프로덕션 제출"
   lane :deploy_appstore do
     build
+    submit_ios_ipa
+  end
+
+  desc "이미 만든 IPA(build/ios/ipa/gijilai.ipa)를 다시 빌드하지 않고 App Store에 제출"
+  desc "Xcode에 Apple 계정이 없어 `flutter build ipa`가 서명에서 멈출 때: xcodebuild를"
+  desc "App Store Connect API 키(-allowProvisioningUpdates -authenticationKey…)로 아카이브·"
+  desc "내보내기 한 뒤 이 lane으로 올린다. docs/operations/deployment/ios/README.md 참고"
+  lane :deploy_appstore_prebuilt do
+    UI.user_error!("Missing IPA: #{IOS_IPA_PATH}") unless File.exist?(IOS_IPA_PATH)
+    submit_ios_ipa
+  end
+
+  private_lane :submit_ios_ipa do
     api_key_path = ensure_app_store_connect_api_key_path
     deliver_options = {
       ipa: IOS_IPA_PATH,
@@ -514,6 +527,31 @@ platform :ios do
     end
 
     deliver(**deliver_options)
+  end
+
+  desc "이미 업로드된 빌드(pubspec의 버전·빌드 번호)를 다시 올리지 않고 심사에 제출"
+  desc "altool이 `UPLOAD SUCCEEDED with no errors`를 찍은 뒤 ContentDelivery의"
+  desc "CDUploaderStateInfoResumeFilePath 오류로 fastlane이 제출 전에 멈췄을 때 쓴다"
+  lane :submit_uploaded do
+    version_info = read_pubspec_version_info
+    deliver(
+      api_key_path: ensure_app_store_connect_api_key_path,
+      app_identifier: PACKAGE_NAME,
+      app_version: version_info[:marketing_version],
+      build_number: version_info[:build_number].to_s,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+      metadata_path: "./fastlane/metadata/ios",
+      ignore_language_directory_validation: true,
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        export_compliance_uses_encryption: false,
+      },
+    )
   end
 
   desc "스크린샷 + 빌드 + TestFlight 한번에"

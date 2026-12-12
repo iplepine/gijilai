@@ -124,6 +124,32 @@ App Store Connect에 업로드 (TestFlight)
 
 App Store 프로덕션 제출
 
+### ios deploy_appstore_prebuilt
+
+```sh
+[bundle exec] fastlane ios deploy_appstore_prebuilt
+```
+
+이미 만든 IPA(build/ios/ipa/gijilai.ipa)를 다시 빌드하지 않고 App Store에 제출
+
+Xcode에 Apple 계정이 없어 `flutter build ipa`가 서명에서 멈출 때: xcodebuild를
+
+App Store Connect API 키(-allowProvisioningUpdates -authenticationKey…)로 아카이브·
+
+내보내기 한 뒤 이 lane으로 올린다. docs/operations/deployment/ios/README.md 참고
+
+### ios submit_uploaded
+
+```sh
+[bundle exec] fastlane ios submit_uploaded
+```
+
+이미 업로드된 빌드(pubspec의 버전·빌드 번호)를 다시 올리지 않고 심사에 제출
+
+altool이 `UPLOAD SUCCEEDED with no errors`를 찍은 뒤 ContentDelivery의
+
+CDUploaderStateInfoResumeFilePath 오류로 fastlane이 제출 전에 멈췄을 때 쓴다
+
 ### ios release
 
 ```sh
