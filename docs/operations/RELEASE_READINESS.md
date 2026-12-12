@@ -1,10 +1,10 @@
 <!-- COMMIT_STATUS START -->
 > **커밋 상태**
-> - 기준 커밋: `286294f3774eadc8024eabe1f4712eabbd2cb257` (`fix/live-survey-and-ux-polish`)
-> - 최근 커밋: `286294f3774e` fix: include next-intl SWC helper in dependency lock
-> - 커밋 일시: `2026-09-17T12:31:57+09:00`
-> - 워킹트리: `dirty (7 files)`
-> - 문서 갱신: `2026-09-17 12:34:55 +0900`
+> - 기준 커밋: `b85fb2cab7e544695f33c04ea899c9ed6ba5723f` (`release/ios-1.0.13-push`)
+> - 최근 커밋: `b85fb2cab7e5` release(ios): v1.0.13+39 with push notifications enabled, submitted for App Store review
+> - 커밋 일시: `2026-12-12T23:24:22+09:00`
+> - 워킹트리: `clean`
+> - 문서 갱신: `2026-12-12 23:24:22 +0900`
 <!-- COMMIT_STATUS END -->
 
 # 출시 준비 체크리스트

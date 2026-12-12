@@ -1,10 +1,10 @@
 <!-- COMMIT_STATUS START -->
 > **커밋 상태**
-> - 기준 커밋: `425ffe550f386bbd28c1035ed096ef4c513e3e51` (`claude/enable-phased-assessment`)
-> - 최근 커밋: `425ffe550f38` docs: refresh project documentation status
-> - 커밋 일시: `2026-06-20T22:38:59+09:00`
+> - 기준 커밋: `b85fb2cab7e544695f33c04ea899c9ed6ba5723f` (`release/ios-1.0.13-push`)
+> - 최근 커밋: `b85fb2cab7e5` release(ios): v1.0.13+39 with push notifications enabled, submitted for App Store review
+> - 커밋 일시: `2026-12-12T23:24:22+09:00`
 > - 워킹트리: `clean`
-> - 문서 갱신: `2026-06-20 22:39:28 +0900`
+> - 문서 갱신: `2026-12-12 23:24:22 +0900`
 <!-- COMMIT_STATUS END -->
 
 # iOS 배포 설정 재사용

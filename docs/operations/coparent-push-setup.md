@@ -1,10 +1,10 @@
 <!-- COMMIT_STATUS START -->
 > **커밋 상태**
-> - 기준 커밋: `010bf5cbf28e5e0be8589f4cec7a36045b59c02b` (`feat/co-parent-push`)
-> - 최근 커밋: `010bf5cbf28e` feat(notifications): 공동양육자 FCM 기기 푸시 (Phase 2 · 코드)
-> - 커밋 일시: `2026-07-07T16:52:20+09:00`
-> - 워킹트리: `dirty (1 files)`
-> - 문서 갱신: `2026-07-07 16:52:38 +0900`
+> - 기준 커밋: `b85fb2cab7e544695f33c04ea899c9ed6ba5723f` (`release/ios-1.0.13-push`)
+> - 최근 커밋: `b85fb2cab7e5` release(ios): v1.0.13+39 with push notifications enabled, submitted for App Store review
+> - 커밋 일시: `2026-12-12T23:24:22+09:00`
+> - 워킹트리: `clean`
+> - 문서 갱신: `2026-12-12 23:24:22 +0900`
 <!-- COMMIT_STATUS END -->
 
 # 공동양육자 FCM 푸시 — 외부 설정 가이드 (Phase 2)
