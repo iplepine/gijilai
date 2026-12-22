@@ -35,6 +35,12 @@ export async function DELETE() {
       return NextResponse.json({ error: '회원 탈퇴 처리 중 오류가 발생했습니다.' }, { status: 500 });
     }
 
+    // Android 복원 키는 auth.users FK CASCADE로도 지워지지만, 탈퇴 직전에 먼저 지운다(테이블 미적용 환경이면 무시).
+    const { error: restoreError } = await admin.from('restore_credentials').delete().eq('user_id', userId);
+    if (restoreError) {
+      console.warn('Failed to delete restore credentials:', restoreError.message);
+    }
+
     // service_role로 auth.users 삭제 → CASCADE로 profiles 및 모든 하위 데이터 자동 삭제
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id, false);
 

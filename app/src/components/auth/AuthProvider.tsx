@@ -46,6 +46,15 @@ const isAppWebView = () => (
     window.navigator.userAgent.includes('gijilai_app')
 );
 
+// Android 앱의 Restore Credentials 연동용. 구버전 앱은 알 수 없는 type을 무시한다. 앱이 아니면 아무 일도 하지 않는다.
+const postSessionMessage = (message: { type: 'SESSION_ACTIVE'; userId: string } | { type: 'SESSION_ENDED' }) => {
+    try {
+        if (isAppWebView()) window.AuthBridge?.postMessage(JSON.stringify(message));
+    } catch {
+        // 복원 키 연동 실패가 로그인/로그아웃을 막으면 안 된다.
+    }
+};
+
 const getRedirectTo = () => {
     const params = new URLSearchParams(window.location.search);
     return getAuthCallbackUrl(window.location.origin, params.get('redirect'), isAppWebView());
@@ -60,12 +69,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 첫 콜백(수화)은 건너뛰고 "세션 없음→있음" 전환일 때만 쏜다.
     const authHydratedRef = useRef(false);
     const prevUserIdRef = useRef<string | null>(null);
+    const notifiedUserIdRef = useRef<string | null>(null);
 
     useEffect(() => {
         const perf = createPerfTracker('AuthProvider');
 
         // 1. Initial Session Check
+        const notifyActive = (userId: string | null | undefined) => {
+            if (!userId || notifiedUserIdRef.current === userId) return;
+            notifiedUserIdRef.current = userId;
+            postSessionMessage({ type: 'SESSION_ACTIVE', userId });
+        };
+
         supabase.auth.getSession().then(({ data: { session } }) => {
+            notifyActive(session?.user?.id);
             setSession(session);
             setUser(session?.user ?? null);
             setLoading(false);
@@ -88,6 +105,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             );
 
             const nextUserId = session?.user?.id ?? null;
+
+            if (event === 'SIGNED_IN') {
+                notifyActive(nextUserId);
+            } else if (event === 'SIGNED_OUT') {
+                notifiedUserIdRef.current = null;
+                postSessionMessage({ type: 'SESSION_ENDED' });
+            }
 
             // 첫 콜백(INITIAL_SESSION 또는 기존 세션 복원)은 인터랙티브 로그인이 아니므로
             // 수화(hydration)로만 처리하고 집계하지 않는다 — login_success 과다발화 방지.
@@ -237,6 +261,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     const signOut = async () => {
+        // 앱이 복원 키 정리를 먼저 시작하도록 signOut 맨 앞에서 알린다.
+        postSessionMessage({ type: 'SESSION_ENDED' });
         await supabase.auth.signOut();
     };
 

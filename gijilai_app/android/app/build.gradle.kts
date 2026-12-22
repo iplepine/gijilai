@@ -94,5 +94,8 @@ flutter {
 
 dependencies {
     implementation("androidx.activity:activity:1.10.1")
+    // Restore Credentials (새 기기 첫 실행 시 로그인 복원)
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

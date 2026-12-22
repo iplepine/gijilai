@@ -12,3 +12,7 @@
 }
 -keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
+
+# Restore Credentials: Credential Manager가 Play services 프로바이더를 리플렉션으로 불러온다.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

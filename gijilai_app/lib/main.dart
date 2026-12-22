@@ -33,6 +33,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'firebase_options.dart';
 import 'iap/iap_product_selection.dart';
 import 'iap/iap_retry_policy.dart';
+import 'restore_credentials.dart';
 
 enum _IapDeliveryResult { delivered, failed, retryable, authRequired, deferred }
 
@@ -279,6 +280,14 @@ class _MainWebViewState extends State<MainWebView> with WidgetsBindingObserver {
   static const _nativeCapabilities = NativeCapabilityRegistry();
 
   WebViewController? _controller;
+  // Android 전용: 새 기기 로그인 복원(Restore Credentials). iOS에서는 만들지 않는다.
+  final RestoreCredentialService? _restoreService = Platform.isAndroid
+      ? RestoreCredentialService(
+          bridge: MethodChannelRestoreBridge(),
+          http: IoRestoreHttp(),
+          baseUri: Uri.parse(MainWebView.targetUrl),
+        )
+      : null;
   PackageInfo? _packageInfo;
   StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
   StreamSubscription<Uri>? _appLinkSubscription;
@@ -862,8 +871,11 @@ class _MainWebViewState extends State<MainWebView> with WidgetsBindingObserver {
         ..addJavaScriptChannel(
           'ShareBridge',
           onMessageReceived: _onShareMessage,
-        )
-        ..loadRequest(Uri.parse(MainWebView.targetUrl));
+        );
+
+      await _restoreSessionBeforeFirstLoad();
+      if (!mounted) return;
+      unawaited(controller.loadRequest(Uri.parse(MainWebView.targetUrl)));
 
       setState(() {
         _controller = controller;
@@ -872,6 +884,41 @@ class _MainWebViewState extends State<MainWebView> with WidgetsBindingObserver {
       await _consumePendingAppOpenUri();
     } finally {
       _isInitializingWebView = false;
+    }
+  }
+
+  // 옮겨 온 복원 키가 있으면 최대 6초 동안 새 세션을 받아온다. 실패해도 평소처럼 로드한다.
+  Future<void> _restoreSessionBeforeFirstLoad() async {
+    final service = _restoreService;
+    if (service == null || _pendingAuthCallbackUri != null) return;
+    try {
+      final targetUri = Uri.parse(MainWebView.targetUrl);
+      if (targetUri.scheme != 'https') return;
+      await service.bridge.allowHost(targetUri.host);
+      final cookies = await service.bridge.getCookies(
+        targetUri.replace(path: '/', query: null).toString(),
+      );
+      await service.tryRestoreOnStart(existingCookies: cookies);
+    } catch (e) {
+      debugPrint('[restore] start failed');
+    }
+  }
+
+  // 웹이 보낸 SESSION_ACTIVE / SESSION_ENDED. 앱 도메인 페이지에서 온 것만 받는다.
+  Future<void> _handleSessionBridgeMessage(String type, Object? userId) async {
+    final service = _restoreService;
+    final controller = _controller;
+    if (service == null || controller == null) return;
+    final current = Uri.tryParse(await controller.currentUrl() ?? '');
+    if (current == null ||
+        current.scheme != 'https' ||
+        current.host != Uri.parse(MainWebView.targetUrl).host) {
+      return;
+    }
+    if (type == 'SESSION_ACTIVE' && userId is String) {
+      await service.onSessionActive(userId);
+    } else if (type == 'SESSION_ENDED') {
+      await service.onSessionEnded();
     }
   }
 
@@ -1706,6 +1753,8 @@ class _MainWebViewState extends State<MainWebView> with WidgetsBindingObserver {
   Future<void> _handleIncomingAppUri(Uri uri) async {
     if (_isAuthCallbackUri(uri)) {
       _pendingAuthCallbackUri = uri;
+      // 수동 로그인이 우선이다. 진행 중인 복원 결과는 버린다.
+      _restoreService?.noteManualAuthChange();
       await _consumePendingAuthCallback();
       return;
     }
@@ -1856,6 +1905,17 @@ class _MainWebViewState extends State<MainWebView> with WidgetsBindingObserver {
   void _onAuthMessage(JavaScriptMessage message) {
     try {
       final data = jsonDecode(message.message);
+      if (data is Map &&
+          (data['type'] == 'SESSION_ACTIVE' ||
+              data['type'] == 'SESSION_ENDED')) {
+        unawaited(
+          _handleSessionBridgeMessage(
+            data['type'] as String,
+            data['userId'],
+          ).catchError((Object _) {}),
+        );
+        return;
+      }
       if (data['type'] == 'OAUTH_URL' && data['url'] is String) {
         final uri = Uri.parse(data['url'] as String);
         if (Platform.isIOS || Platform.isAndroid) {

@@ -22,6 +22,7 @@
 | 빠른 진단 | 양육자 기질 데이터가 없을 때만 `child_only` 리포트로 첫 효용 시간을 줄이고, 양육자 데이터가 있으면 전체 리포트 아이 탭으로 정규화 |
 | 신뢰 문구 | 의학적·심리학적 진단을 대체하지 않는 참고 자료로 설명 |
 | 분석 원칙 | 리포트 전환 퍼널과 상담-실천 반복 지표를 우선 측정 |
+| Android 로그인 복원 | Google Play 2027-04 요건에 맞춰 Android Restore Credentials(WebAuthn 키, 기기당 1개)를 쓴다. 로그인 후 앱이 조용히 키를 만들고, 새 기기 첫 실행에서 세션이 없고 마커가 없을 때만 서버(`/auth/restore/*`)가 서명을 검증해 새 세션(magiclink `verifyOtp`)을 발급한다. 이메일 없는 계정은 미지원. 마커는 백업 제외 영역(`noBackupFilesDir`)에만 두고 로그아웃 시 `clear_pending`을 먼저 쓴다. rpId는 `gijilai.com` 고정(출시 후 변경 불가). 서명 인증서 해시는 `RESTORE_ANDROID_ORIGINS`로 지정하며 비어 있으면 기능 OFF. iOS·웹 동작 불변 |
 
 ## 보류/추가 검토
 

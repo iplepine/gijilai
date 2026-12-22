@@ -1,0 +1,4 @@
+Your sign-in can now follow you to a new phone.
+
+• When you move your data to a new Android device, you can continue without signing in again. Depending on your device and backup settings, you may still need to sign in
+• Signing out also removes this saved sign-in
