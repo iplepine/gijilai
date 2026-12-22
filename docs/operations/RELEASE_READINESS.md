@@ -35,6 +35,12 @@
 
 ## 최근 배포
 
+- 2026-12-22: **Android `1.0.14+40`** Play 내부 테스트 100% + 프로덕션 **20% 단계적 출시** 제출. 새 기기 로그인 복원(Restore Credentials) 추가. 웹은 `main` `7b1a813`을 Vercel Git 연동으로 배포(success, `/`·`/preview`·`/login` 200).
+  - **복원 기능은 아직 꺼져 있다**(`/auth/restore/login-options` 503). 켜는 순서: ① Supabase SQL Editor에서 `migrations/028_restore_credentials.sql` ② Vercel production `RESTORE_ANDROID_ORIGINS=android:apk-key-hash:PsSjFqGQImEXomMK5xHbygsAJl2LvUxmZ9b_2A5drh8`(Play 앱 서명 인증서, 공개 값) ③ 재배포.
+  - Gradle 8.14.3 / AGP 8.13.0 / Kotlin 2.2.21로 올렸다(Flutter 3.47.9 최소 요건).
+  - 첫 푸시 `efc04ff`는 npm 10 잠금 파일 검사 실패를 확인하지 않고 올린 것이라 CI가 실패했고, `7b1a813`에서 고쳤다. CI의 Flutter 검사는 여전히 실패한다: CI가 Flutter 3.50.4를 받아 기존 코드의 `material.dart` 사용 중단 안내 1건이 새로 잡힌다.
+  - 미확인: 실기기 기기 이전 복원, 로그인한 상태의 릴리스 앱.
+
 - 2026-12-12: **iOS `1.0.13+39` App Store 심사 제출**(23:23 KST, 심사 대기 중 확인). 제출 때는 수동 출시였고, 대표 승인("iOS 15로 출시", 12-12)에 따라 App Store Connect에서 **심사 통과 후 자동 출시**로 바꿨다(모든 사용자에게 즉시, 저장 후 화면 재확인). fastlane lane의 기본값은 그대로 `automatic_release: false`다.
   - 대표 지시: "필요한 프로젝트들은 앱 업데이트까지 진행해줘". 둘운완에서 iOS 푸시가 APNs 키 누락으로 실패하던 것을 고치다가, 기질아이도 Firebase에 APNs 키가 없고 앱에 푸시 권한이 없는 것을 확인했다.
   - 변경: `Runner.entitlements`에 `aps-environment`, `Info.plist`에 `UIBackgroundModes = remote-notification`, 릴리스 노트. Apple Developer의 앱 ID `com.devho.gijilai`에 Push Notifications를 켰고, Firebase `gijilai`의 프로덕션 APNs 인증 키에 팀 범위 키(`3KBUBS4GAY`)를 등록했다(대표 업로드).
