@@ -33,6 +33,10 @@ create index if not exists idx_restore_challenge_uses_expires on public.restore_
 alter table public.restore_credentials enable row level security;
 alter table public.restore_challenge_uses enable row level security;
 
+-- Supabase 기본 권한이 anon/authenticated에도 붙으므로 먼저 걷어낸다.
+revoke all on table public.restore_credentials from anon, authenticated;
+revoke all on table public.restore_challenge_uses from anon, authenticated;
+
 -- Explicit Data API access. Server-only tables: service_role only, no anon/authenticated, no policies.
 grant select, insert, update, delete on table public.restore_credentials to service_role;
 grant select, insert, update, delete on table public.restore_challenge_uses to service_role;

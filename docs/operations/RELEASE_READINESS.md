@@ -36,7 +36,7 @@
 ## 최근 배포
 
 - 2026-12-22: **Android `1.0.14+40`** Play 내부 테스트 100% + 프로덕션 **20% 단계적 출시** 제출. 새 기기 로그인 복원(Restore Credentials) 추가. 웹은 `main` `7b1a813`을 Vercel Git 연동으로 배포(success, `/`·`/preview`·`/login` 200).
-  - **복원 기능은 아직 꺼져 있다**(`/auth/restore/login-options` 503). 켜는 순서: ① Supabase SQL Editor에서 `migrations/028_restore_credentials.sql` ② Vercel production `RESTORE_ANDROID_ORIGINS=android:apk-key-hash:PsSjFqGQImEXomMK5xHbygsAJl2LvUxmZ9b_2A5drh8`(Play 앱 서명 인증서, 공개 값) ③ 재배포.
+  - 복원 기능 켜기(12-22, 대표가 Supabase·Vercel 로그인): 운영 DB에 `028_restore_credentials.sql` 적용(anon·authenticated 권한 없음, service_role만 확인), Vercel production `RESTORE_ANDROID_ORIGINS`에 Play 앱 서명 인증서 등록(공개 값), `main` 재배포.
   - Gradle 8.14.3 / AGP 8.13.0 / Kotlin 2.2.21로 올렸다(Flutter 3.47.9 최소 요건).
   - 첫 푸시 `efc04ff`는 npm 10 잠금 파일 검사 실패를 확인하지 않고 올린 것이라 CI가 실패했고, `7b1a813`에서 고쳤다. CI의 Flutter 검사는 여전히 실패한다: CI가 Flutter 3.50.4를 받아 기존 코드의 `material.dart` 사용 중단 안내 1건이 새로 잡힌다.
   - 미확인: 실기기 기기 이전 복원, 로그인한 상태의 릴리스 앱.
